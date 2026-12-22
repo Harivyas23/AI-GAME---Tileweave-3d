@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "SurvivorProfile": {
+      "title": "SurvivorProfile",
+      "description": "Persistent player survival state, inventory, progression, and coordinates scoped privately to the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "callsign": { "type": "string", "description": "Display callsign (2-24 chars)." },
+        "health": { "type": "integer", "description": "Current health (0-100)." },
+        "hunger": { "type": "integer", "description": "Current hunger (0-100)." },
+        "thirst": { "type": "integer", "description": "Current thirst (0-100)." },
+        "stamina": { "type": "integer", "description": "Current stamina (0-100)." },
+        "warmth": { "type": "integer", "description": "Current body warmth (0-100)." },
+        "xp": { "type": "integer", "description": "Total survivor XP." },
+        "level": { "type": "integer", "description": "Current survivor level." },
+        "daysSurvived": { "type": "integer", "description": "In-game days survived." },
+        "kills": { "type": "integer", "description": "Wildlife and raider eliminations." },
+        "pvpKills": { "type": "integer", "description": "PvP survivor eliminations." },
+        "wood": { "type": "integer", "description": "Wood resource count." },
+        "stone": { "type": "integer", "description": "Stone resource count." },
+        "fiber": { "type": "integer", "description": "Plant fiber resource count." },
+        "scrap": { "type": "integer", "description": "Salvaged metal scrap count." },
+        "meat": { "type": "integer", "description": "Raw/cooked meat count." },
+        "waterFlasks": { "type": "integer", "description": "Purified water flasks." },
+        "berries": { "type": "integer", "description": "Foraged berries count." },
+        "medkits": { "type": "integer", "description": "Field medkits count." },
+        "ammo": { "type": "integer", "description": "Rifle rounds and arrows count." },
+        "fuel": { "type": "integer", "description": "Vehicle fuel units." },
+        "equippedWeapon": { "type": "string", "enum": ["KNIFE", "AXE", "SPEAR", "BOW", "RIFLE"] },
+        "ownedWeapons": { "type": "array", "description": "Unlocked weapon enum names (max 8)." },
+        "worldX": { "type": "number", "description": "Last saved X coordinate (0-3200)." },
+        "worldY": { "type": "number", "description": "Last saved Y coordinate (0-3200)." },
+        "activeMissionId": { "type": "string", "description": "Current mission identifier." },
+        "completedMissionIds": { "type": "array", "description": "Completed mission IDs (max 32)." },
+        "activeServerId": { "type": "string", "description": "Last joined multiplayer server ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "callsign", "health", "hunger", "thirst", "stamina", "warmth", "xp", "level", "daysSurvived", "kills", "pvpKills", "wood", "stone", "fiber", "scrap", "meat", "waterFlasks", "berries", "medkits", "ammo", "fuel", "equippedWeapon", "ownedWeapons", "worldX", "worldY", "activeMissionId", "completedMissionIds", "activeServerId", "createdAt", "updatedAt"]
+    },
+    "SoloShelter": {
+      "title": "SoloShelter",
+      "description": "Player-built structures saved in their private solo wilderness.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "structureType": { "type": "string", "enum": ["CAMPFIRE", "TENT", "CABIN", "WALL", "TOWER", "WORKBENCH", "STORAGE"] },
+        "worldX": { "type": "number" },
+        "worldY": { "type": "number" },
+        "rotation": { "type": "number" },
+        "hp": { "type": "integer" },
+        "maxHp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "structureType", "worldX", "worldY", "rotation", "hp", "maxHp", "createdAt", "updatedAt"]
+    },
+    "DedicatedServer": {
+      "title": "DedicatedServer",
+      "description": "Online multiplayer shard supporting Co-op, PvP, or Hardcore survival modes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "region": { "type": "string", "enum": ["NA-WEST", "EU-CENTRAL", "AP-SOUTH", "SA-EAST"] },
+        "mode": { "type": "string", "enum": ["COOP", "PVP", "HARDCORE"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "weatherPreset": { "type": "string", "enum": ["DYNAMIC", "STORM", "FOG", "CLEAR"] },
+        "maxPlayers": { "type": "integer" },
+        "playerCount": { "type": "integer" },
+        "memberUids": { "type": "array", "description": "Bounded list of joined UIDs (max 32)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "region", "mode", "visibility", "weatherPreset", "maxPlayers", "playerCount", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ServerPlayer": {
+      "title": "ServerPlayer",
+      "description": "Real-time presence, position, and loadout for a player inside a multiplayer shard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "serverId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "memberUids": { "type": "array" },
+        "callsign": { "type": "string" },
+        "worldX": { "type": "number" },
+        "worldY": { "type": "number" },
+        "heading": { "type": "number" },
+        "health": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["COOP", "PVP", "HARDCORE"] },
+        "weapon": { "type": "string", "enum": ["KNIFE", "AXE", "SPEAR", "BOW", "RIFLE"] },
+        "driving": { "type": "boolean" },
+        "alive": { "type": "boolean" },
+        "kills": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "serverId", "visibility", "memberUids", "callsign", "worldX", "worldY", "heading", "health", "mode", "weapon", "driving", "alive", "kills", "createdAt", "updatedAt"]
+    },
+    "ServerStructure": {
+      "title": "ServerStructure",
+      "description": "Shared player-built shelter or campfire synchronized across a multiplayer server.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "serverId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "memberUids": { "type": "array" },
+        "structureType": { "type": "string", "enum": ["CAMPFIRE", "TENT", "CABIN", "WALL", "TOWER", "WORKBENCH", "STORAGE"] },
+        "worldX": { "type": "number" },
+        "worldY": { "type": "number" },
+        "rotation": { "type": "number" },
+        "hp": { "type": "integer" },
+        "maxHp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "serverId", "visibility", "memberUids", "structureType", "worldX", "worldY", "rotation", "hp", "maxHp", "createdAt", "updatedAt"]
+    },
+    "ServerEvent": {
+      "title": "ServerEvent",
+      "description": "Live radio ping, chat message, co-op alert, or PvP combat event in a multiplayer server.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "serverId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "memberUids": { "type": "array" },
+        "eventType": { "type": "string", "enum": ["PVP_HIT", "COOP_HELP", "PING", "CHAT", "BOSS_KILL"] },
+        "message": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "damage": { "type": "integer" },
+        "worldX": { "type": "number" },
+        "worldY": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "serverId", "visibility", "memberUids", "eventType", "message", "damage", "worldX", "worldY", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/SurvivorProfile" },
+      "description": "Private survivor save profile owned exclusively by userId."
+    },
+    "/users/{userId}/shelters/{shelterId}": {
+      "schema": { "$ref": "#/entities/SoloShelter" },
+      "description": "Private solo wilderness shelters owned exclusively by userId."
+    },
+    "/servers/{serverId}": {
+      "schema": { "$ref": "#/entities/DedicatedServer" },
+      "description": "Online multiplayer shard lobbies for Co-op, PvP, and Hardcore survival."
+    },
+    "/servers/{serverId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/ServerPlayer" },
+      "description": "Live player positions and vitals inside a multiplayer server."
+    },
+    "/servers/{serverId}/structures/{structureId}": {
+      "schema": { "$ref": "#/entities/ServerStructure" },
+      "description": "Shared shelters and campfires built inside a multiplayer server."
+    },
+    "/servers/{serverId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/ServerEvent" },
+      "description": "Live radio pings, co-op calls, and PvP hit events inside a multiplayer server."
+    }
+  }
+}

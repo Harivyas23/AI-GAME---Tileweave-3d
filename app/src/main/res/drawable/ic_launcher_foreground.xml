@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft tray drop shadow inside 66dp safe zone -->
+    <path
+        android:fillColor="#4408051A"
+        android:pathData="M34,30 h40 a10,10 0 0 1 10,10 v34 a10,10 0 0 1 -10,10 h-40 a10,10 0 0 1 -10,-10 v-34 a10,10 0 0 1 10,-10 z" />
+
+    <!-- Rounded 3D Tile Tray Base -->
+    <path
+        android:fillColor="#2D235C"
+        android:pathData="M33,26 h42 a9,9 0 0 1 9,9 v34 a9,9 0 0 1 -9,9 h-42 a9,9 0 0 1 -9,-9 v-34 a9,9 0 0 1 9,-9 z" />
+
+    <!-- Top-Left Ceramic 3D Tile -->
+    <path
+        android:fillColor="#ABA3D4"
+        android:pathData="M33,34 h16 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,30 h16 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+
+    <!-- Top-Right Ceramic 3D Tile -->
+    <path
+        android:fillColor="#9A91C7"
+        android:pathData="M59,34 h16 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#F0ECFF"
+        android:pathData="M59,30 h16 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+
+    <!-- Bottom-Left Ceramic 3D Tile -->
+    <path
+        android:fillColor="#9A91C7"
+        android:pathData="M33,59 h16 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#F0ECFF"
+        android:pathData="M33,55 h16 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+
+    <!-- Bottom-Right Ceramic 3D Tile -->
+    <path
+        android:fillColor="#ABA3D4"
+        android:pathData="M59,59 h16 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59,55 h16 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-16 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+
+    <!-- Ribbon Contact Shadow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#400B0620"
+        android:strokeWidth="12.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,43 H67 V66 H41" />
+
+    <!-- Rainbow Woven 3D Ribbon (Mango -> Berry Pink -> Aqua) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="10.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,41 H67 V64 H41">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="36"
+                android:startY="36"
+                android:endX="72"
+                android:endY="68"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFBE3D" />
+                <item android:offset="0.52" android:color="#FFFF4D8D" />
+                <item android:offset="1" android:color="#FF22D3EE" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Glossy Top Highlight along Ribbon -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#88FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,40 H67 V63 H41" />
+
+    <!-- Start Pin (Top-Left, Vibrant Coral) -->
+    <path
+        android:fillColor="#FF3D77"
+        android:pathData="M41,34 a7,7 0 1 0 0.01,0 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FF3D77"
+        android:strokeWidth="0"
+        android:pathData="M39,38.5 a2,2 0 1 0 0.01,0 z" />
+
+    <!-- End Pin (Bottom-Left, Mint Spark) -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M41,57 a7,7 0 1 0 0.01,0 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,61.5 a2,2 0 1 0 0.01,0 z" />
+</vector>

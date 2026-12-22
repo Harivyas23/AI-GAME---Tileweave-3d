@@ -1,0 +1,6 @@
+{
+  "name": "TileWeave",
+  "description": "Colorful animated 3D path-connecting puzzle game. Trace numbered paths in order, fill every tile, earn stars across endless levels and the Daily Challenge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidWeapon(w) {
+      return w is string && w in ['KNIFE', 'AXE', 'SPEAR', 'BOW', 'RIFLE'];
+    }
+
+    function isValidMode(m) {
+      return m is string && m in ['COOP', 'PVP', 'HARDCORE'];
+    }
+
+    function isValidVisibility(v) {
+      return v is string && v in ['PUBLIC', 'PRIVATE'];
+    }
+
+    function isValidStructureType(t) {
+      return t is string && t in ['CAMPFIRE', 'TENT', 'CABIN', 'WALL', 'TOWER', 'WORKBENCH', 'STORAGE'];
+    }
+
+    function isValidCoord(c) {
+      return (c is int || c is float) && c >= 0 && c <= 3200;
+    }
+
+    function isValidStringList(lst, maxSize) {
+      return lst is list && lst.size() <= maxSize && (lst.size() == 0 || lst[0] is string);
+    }
+
+    function isValidSurvivorProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.callsign is string && data.callsign.size() >= 2 && data.callsign.size() <= 24 &&
+        data.health is int && data.health >= 0 && data.health <= 100 &&
+        data.hunger is int && data.hunger >= 0 && data.hunger <= 100 &&
+        data.thirst is int && data.thirst >= 0 && data.thirst <= 100 &&
+        data.stamina is int && data.stamina >= 0 && data.stamina <= 100 &&
+        data.warmth is int && data.warmth >= 0 && data.warmth <= 100 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+        data.level is int && data.level >= 1 && data.level <= 999 &&
+        data.daysSurvived is int && data.daysSurvived >= 0 && data.daysSurvived <= 100000 &&
+        data.kills is int && data.kills >= 0 && data.kills <= 1000000 &&
+        data.pvpKills is int && data.pvpKills >= 0 && data.pvpKills <= 1000000 &&
+        data.wood is int && data.wood >= 0 && data.wood <= 100000 &&
+        data.stone is int && data.stone >= 0 && data.stone <= 100000 &&
+        data.fiber is int && data.fiber >= 0 && data.fiber <= 100000 &&
+        data.scrap is int && data.scrap >= 0 && data.scrap <= 100000 &&
+        data.meat is int && data.meat >= 0 && data.meat <= 10000 &&
+        data.waterFlasks is int && data.waterFlasks >= 0 && data.waterFlasks <= 10000 &&
+        data.berries is int && data.berries >= 0 && data.berries <= 10000 &&
+        data.medkits is int && data.medkits >= 0 && data.medkits <= 10000 &&
+        data.ammo is int && data.ammo >= 0 && data.ammo <= 100000 &&
+        data.fuel is int && data.fuel >= 0 && data.fuel <= 100000 &&
+        isValidWeapon(data.equippedWeapon) &&
+        isValidStringList(data.ownedWeapons, 8) &&
+        isValidCoord(data.worldX) &&
+        isValidCoord(data.worldY) &&
+        data.activeMissionId is string && data.activeMissionId.size() <= 64 &&
+        isValidStringList(data.completedMissionIds, 32) &&
+        data.activeServerId is string && data.activeServerId.size() <= 64 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSoloShelter(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+        isValidStructureType(data.structureType) &&
+        isValidCoord(data.worldX) &&
+        isValidCoord(data.worldY) &&
+        (data.rotation is int || data.rotation is float) &&
+        data.hp is int && data.hp >= 0 && data.hp <= 5000 &&
+        data.maxHp is int && data.maxHp >= 1 && data.maxHp <= 5000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDedicatedServer(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+        data.name is string && data.name.size() >= 3 && data.name.size() <= 40 &&
+        data.region is string && data.region in ['NA-WEST', 'EU-CENTRAL', 'AP-SOUTH', 'SA-EAST'] &&
+        isValidMode(data.mode) &&
+        isValidVisibility(data.visibility) &&
+        data.weatherPreset is string && data.weatherPreset in ['DYNAMIC', 'STORM', 'FOG', 'CLEAR'] &&
+        data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 32 &&
+        data.playerCount is int && data.playerCount >= 0 && data.playerCount <= data.maxPlayers &&
+        isValidStringList(data.memberUids, 32) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServerPlayer(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.serverId is string && data.serverId.size() >= 1 && data.serverId.size() <= 128 &&
+        isValidVisibility(data.visibility) &&
+        isValidStringList(data.memberUids, 32) &&
+        data.callsign is string && data.callsign.size() >= 2 && data.callsign.size() <= 24 &&
+        isValidCoord(data.worldX) &&
+        isValidCoord(data.worldY) &&
+        (data.heading is int || data.heading is float) &&
+        data.health is int && data.health >= 0 && data.health <= 100 &&
+        isValidMode(data.mode) &&
+        isValidWeapon(data.weapon) &&
+        data.driving is bool &&
+        data.alive is bool &&
+        data.kills is int && data.kills >= 0 && data.kills <= 1000000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServerStructure(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+        data.serverId is string && data.serverId.size() >= 1 && data.serverId.size() <= 128 &&
+        isValidVisibility(data.visibility) &&
+        isValidStringList(data.memberUids, 32) &&
+        isValidStructureType(data.structureType) &&
+        isValidCoord(data.worldX) &&
+        isValidCoord(data.worldY) &&
+        (data.rotation is int || data.rotation is float) &&
+        data.hp is int && data.hp >= 0 && data.hp <= 5000 &&
+        data.maxHp is int && data.maxHp >= 1 && data.maxHp <= 5000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServerEvent(data) {
+      return data.senderId is string && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 24 &&
+        data.serverId is string && data.serverId.size() >= 1 && data.serverId.size() <= 128 &&
+        isValidVisibility(data.visibility) &&
+        isValidStringList(data.memberUids, 32) &&
+        data.eventType is string && data.eventType in ['PVP_HIT', 'COOP_HELP', 'PING', 'CHAT', 'BOSS_KILL'] &&
+        data.message is string && data.message.size() <= 140 &&
+        (!('targetUid' in data) || (data.targetUid is string && data.targetUid.size() <= 128)) &&
+        data.damage is int && data.damage >= 0 && data.damage <= 100 &&
+        isValidCoord(data.worldX) &&
+        isValidCoord(data.worldY) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // 1. Private Survivor Profile & Save State
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'callsign', 'health', 'hunger', 'thirst', 'stamina', 'warmth', 'xp', 'level', 'daysSurvived', 'kills', 'pvpKills', 'wood', 'stone', 'fiber', 'scrap', 'meat', 'waterFlasks', 'berries', 'medkits', 'ammo', 'fuel', 'equippedWeapon', 'ownedWeapons', 'worldX', 'worldY', 'activeMissionId', 'completedMissionIds', 'activeServerId', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'callsign', 'health', 'hunger', 'thirst', 'stamina', 'warmth', 'xp', 'level', 'daysSurvived', 'kills', 'pvpKills', 'wood', 'stone', 'fiber', 'scrap', 'meat', 'waterFlasks', 'berries', 'medkits', 'ammo', 'fuel', 'equippedWeapon', 'ownedWeapons', 'worldX', 'worldY', 'activeMissionId', 'completedMissionIds', 'activeServerId', 'createdAt', 'updatedAt']) &&
+        isValidSurvivorProfile(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidSurvivorProfile(incoming()) &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['callsign', 'health', 'hunger', 'thirst', 'stamina', 'warmth', 'xp', 'level', 'daysSurvived', 'kills', 'pvpKills', 'wood', 'stone', 'fiber', 'scrap', 'meat', 'waterFlasks', 'berries', 'medkits', 'ammo', 'fuel', 'equippedWeapon', 'ownedWeapons', 'worldX', 'worldY', 'activeMissionId', 'completedMissionIds', 'activeServerId', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // 2. Private Solo Wilderness Shelters
+      match /shelters/{shelterId} {
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(shelterId) && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(shelterId) &&
+          request.auth.uid == userId &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().keys().hasAll(['ownerId', 'structureType', 'worldX', 'worldY', 'rotation', 'hp', 'maxHp', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'structureType', 'worldX', 'worldY', 'rotation', 'hp', 'maxHp', 'createdAt', 'updatedAt']) &&
+          isValidSoloShelter(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidSoloShelter(incoming()) &&
+          isValidId(userId) &&
+          isValidId(shelterId) &&
+          request.auth.uid == userId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['worldX', 'worldY', 'rotation', 'hp', 'maxHp', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(shelterId) && request.auth.uid == userId;
+      }
+    }
+
+    // 3. Dedicated Multiplayer Servers
+    match /servers/{serverId} {
+      allow list: if isSignedIn() && (
+        existing().visibility == 'PUBLIC' ||
+        existing().ownerId == request.auth.uid ||
+        request.auth.uid in existing().memberUids
+      );
+
+      allow get: if isSignedIn() && isValidId(serverId) && (
+        existing().visibility == 'PUBLIC' ||
+        existing().ownerId == request.auth.uid ||
+        request.auth.uid in existing().memberUids
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(serverId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().keys().hasAll(['ownerId', 'name', 'region', 'mode', 'visibility', 'weatherPreset', 'maxPlayers', 'playerCount', 'memberUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'name', 'region', 'mode', 'visibility', 'weatherPreset', 'maxPlayers', 'playerCount', 'memberUids', 'createdAt', 'updatedAt']) &&
+        isValidDedicatedServer(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidDedicatedServer(incoming()) &&
+        isValidId(serverId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Owner configuration update
+          (existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'weatherPreset', 'visibility', 'playerCount', 'memberUids', 'updatedAt'])) ||
+          // Player join / leave presence update on public shard
+          (existing().visibility == 'PUBLIC' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['playerCount', 'memberUids', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(serverId) && existing().ownerId == request.auth.uid;
+
+      // 4. Live Player Presence inside a Server
+      match /players/{playerId} {
+        allow list: if isSignedIn() && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(playerId) && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow create: if isSignedIn() &&
+          isValidId(serverId) &&
+          isValidId(playerId) &&
+          request.auth.uid == playerId &&
+          incoming().userId == request.auth.uid &&
+          incoming().serverId == serverId &&
+          incoming().keys().hasAll(['userId', 'serverId', 'visibility', 'memberUids', 'callsign', 'worldX', 'worldY', 'heading', 'health', 'mode', 'weapon', 'driving', 'alive', 'kills', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'serverId', 'visibility', 'memberUids', 'callsign', 'worldX', 'worldY', 'heading', 'health', 'mode', 'weapon', 'driving', 'alive', 'kills', 'createdAt', 'updatedAt']) &&
+          isValidServerPlayer(incoming()) &&
+          exists(/databases/$(database)/documents/servers/$(serverId));
+
+        allow update: if isSignedIn() &&
+          isValidServerPlayer(incoming()) &&
+          isValidId(serverId) &&
+          isValidId(playerId) &&
+          request.auth.uid == playerId &&
+          incoming().userId == existing().userId &&
+          incoming().serverId == existing().serverId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'memberUids', 'callsign', 'worldX', 'worldY', 'heading', 'health', 'mode', 'weapon', 'driving', 'alive', 'kills', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(playerId) && request.auth.uid == playerId;
+      }
+
+      // 5. Shared Shelters inside a Server
+      match /structures/{structureId} {
+        allow list: if isSignedIn() && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(structureId) && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow create: if isSignedIn() &&
+          isValidId(serverId) &&
+          isValidId(structureId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().serverId == serverId &&
+          incoming().keys().hasAll(['ownerId', 'serverId', 'visibility', 'memberUids', 'structureType', 'worldX', 'worldY', 'rotation', 'hp', 'maxHp', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'serverId', 'visibility', 'memberUids', 'structureType', 'worldX', 'worldY', 'rotation', 'hp', 'maxHp', 'createdAt', 'updatedAt']) &&
+          isValidServerStructure(incoming()) &&
+          exists(/databases/$(database)/documents/servers/$(serverId));
+
+        allow update: if isSignedIn() &&
+          isValidServerStructure(incoming()) &&
+          isValidId(serverId) &&
+          isValidId(structureId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().serverId == existing().serverId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            (existing().ownerId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['hp', 'maxHp', 'rotation', 'updatedAt'])) ||
+            (existing().visibility == 'PUBLIC' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['hp', 'updatedAt']))
+          );
+
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(structureId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 6. Live Radio Pings, Co-op Alerts & PvP Hit Events
+      match /events/{eventId} {
+        allow list: if isSignedIn() && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(eventId) && (
+          existing().visibility == 'PUBLIC' ||
+          request.auth.uid in existing().memberUids
+        );
+
+        allow create: if isSignedIn() &&
+          isValidId(serverId) &&
+          isValidId(eventId) &&
+          incoming().senderId == request.auth.uid &&
+          incoming().serverId == serverId &&
+          incoming().keys().hasAll(['senderId', 'senderName', 'serverId', 'visibility', 'memberUids', 'eventType', 'message', 'damage', 'worldX', 'worldY', 'createdAt']) &&
+          incoming().keys().hasOnly(['senderId', 'senderName', 'serverId', 'visibility', 'memberUids', 'eventType', 'message', 'targetUid', 'damage', 'worldX', 'worldY', 'createdAt']) &&
+          isValidServerEvent(incoming()) &&
+          exists(/databases/$(database)/documents/servers/$(serverId));
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(eventId) && existing().senderId == request.auth.uid;
+      }
+    }
+  }
+}
